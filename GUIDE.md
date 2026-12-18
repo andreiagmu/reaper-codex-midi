@@ -18,7 +18,11 @@ To check a particular environment in PowerShell, replace the example path with y
 
 The main panel and **Analyze reference → Codex** share the same **Model** and **Reasoning** selectors. Each project starts with **GPT-6.3 Astra** and **High** until you save another preference. Changing either setting affects future generation, analysis and chat requests. It does not rerun an analysis, alter a running request or change your Codex desktop preferences. Local analysis uses neither setting.
 
-The panel reads available choices from the local Codex model cache when opened. If the cache is absent, the panel offers the default model. Sign in to the Codex CLI and reopen the panel to refresh choices. Model availability depends on your account. If you switch to a model without the selected effort, the panel chooses High when available or the first supported level. Higher effort may take longer.
+On opening, the panel asks the Codex CLI for the active plan and visible models. This check may connect to Codex but sends no music or prompt. Reopen after switching accounts. If discovery fails, check your CLI version and sign-in, then click **Retry Codex model check**. Local analysis still works.
+
+The picker combines model support with [published plan limits](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt). Free, Go and Plus stop at Max. Pro and managed accounts can show Ultra when listed. Workspace permissions and usage limits may further restrict access. Unrecognized plans use levels up to High. Persistent is omitted because requests time out after 220 seconds.
+
+If a saved choice disappears, the panel prefers GPT-6.3 Astra and High where available, otherwise the first listed model or level. The worker checks again before sending each request and rejects unavailable combinations. This local check cannot grant access or guarantee that Codex will accept a request.
 
 ## First variation
 

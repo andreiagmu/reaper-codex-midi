@@ -2,17 +2,17 @@
 -- active project. Only the model catalog is shared across projects.
 local M={}
 local default='gpt-6.3-astra'
-local fallback={'low','medium','high','xhigh','max','ultra','persistent'}
+local choices,order
 local names={low='Low',medium='Medium',high='High',xhigh='Extra high',max='Max',
-  ultra='Ultra',persistent='Persistent',minimal='Minimal',none='None'}
-local choices={[default]=fallback}
-local order={default}
+  ultra='Ultra',minimal='Minimal',none='None'}
 local function contains(list,option)
   for _,v in ipairs(list) do if v==option then return true end end
 end
 function M.select(model,effort)
   M.model=model or default
   M.effort=effort or 'high'
+  if not choices then return end
+  if not choices[M.model] then M.model=choices[default] and default or order[1] end
   local options=choices[M.model]
   if options and not contains(options,M.effort) then
     M.effort=contains(options,'high') and 'high' or options[1]
@@ -30,6 +30,7 @@ function M.update(engine)
   if ok and not reply then return end
   M.job=nil
   if not ok then return end
+  choices,order={},{}
   for model,levels in reply:gmatch('([%w_.-]+)\t([a-z,]+)') do
     local options={}
     for level in levels:gmatch('[a-z]+') do
@@ -40,6 +41,7 @@ function M.update(engine)
       choices[model]=options
     end
   end
+  if #order==0 then choices=nil return end
   M.select(M.model,M.effort)
 end
 
@@ -47,6 +49,11 @@ local function label(model)
   return (model:gsub('^gpt%-','GPT '):gsub('%-(%a)',function(c)return ' '..c:upper() end))
 end
 function M.draw(I,ctx,width,locked)
+  if not choices then
+    if M.job then I.Text(ctx,'Checking Codex models...')
+    elseif I.Button(ctx,'Retry Codex model check') then M.started=false end
+    return false
+  end
   local left=math.floor((width-8)*.58)
   I.BeginDisabled(ctx,locked)
   I.Text(ctx,'Model')
@@ -65,7 +72,7 @@ function M.draw(I,ctx,width,locked)
   I.SetNextItemWidth(ctx,-1)
   if I.BeginCombo(ctx,'##effort',names[M.effort] or M.effort) then
     popup=true
-    for _,level in ipairs(choices[M.model] or fallback) do
+    for _,level in ipairs(choices[M.model]) do
       if I.Selectable(ctx,names[level],level==M.effort) then M.effort=level end
     end
     I.EndCombo(ctx)

@@ -1,5 +1,6 @@
 """Local measurements and explicit Codex requests. All text travels via stdin, never a shell."""
 from pathlib import Path
+import threading
 import os, re, sys, json, time, tempfile, shutil, subprocess, runpy
 
 ROOT = Path(__file__).resolve().parent
@@ -45,22 +46,79 @@ def decode(payload):
         rows.append(' '.join(s.split()))
     return 'OK\n'+(desc or 'Variation')+'\n'+'\n'.join(rows)+'\n'
 
-def catalog():
-    """Read only public model names and their reasoning levels. No network."""
-    home=Path(os.environ.get('CODEX_HOME') or Path.home()/'.codex')
-    rows=['OK']
+def account_models():
+    """Ask the same CLI that runs the job. Keep account details out of job files."""
+    with tempfile.TemporaryDirectory() as scratch, subprocess.Popen(
+            [locate(),'app-server','--listen','stdio://'],cwd=scratch,
+            stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
+            creationflags=subprocess.CREATE_NO_WINDOW) as proc:
+        def send(message):
+            proc.stdin.write(json.dumps(message).encode()+b'\n')
+            proc.stdin.flush()
+
+        def call(number,method,params):
+            send(dict(id=number,method=method,params=params))
+            for line in proc.stdout:
+                reply=json.loads(line)
+                if reply.get('id')==number:
+                    return reply['result']
+            raise ValueError('Codex closed the connection.')
+
+        timer=threading.Timer(12,proc.kill)
+        timer.start()
+        try:
+            call(1,'initialize',{'clientInfo':{'name':'reaper_codex_midi','version':'2.6'}})
+            send({'method':'initialized'})
+            account=call(2,'account/read',{'refreshToken':False})['account'] or {}
+            models=[]
+            cursor=None
+            while True:
+                page=call(3+len(models),'model/list',{'includeHidden':False,'cursor':cursor})
+                models.extend(page['data'])
+                cursor=page.get('nextCursor')
+                if not cursor:
+                    return account.get('planType'),models
+        finally:
+            timer.cancel()
+            proc.stdin.close()
+            try:
+                proc.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+
+
+def choices(plan,models):
+    # model/list can advertise Ultra even on Plus. See the plan guide in GUIDE.md.
+    # Persistent is for long-running work, incompatible with our 220 second limit.
+    allowed={'none','minimal','low','medium','high','xhigh','max'}
+    if plan in ('pro','business','team','enterprise','edu'):
+        allowed.add('ultra')
+    elif plan not in ('plus','free','go'):
+        allowed -= {'xhigh','max'}
+    result={}
+    for entry in models:
+        slug=entry['model']
+        if entry.get('hidden') or not re.fullmatch(r'[a-z0-9][a-z0-9._-]{0,99}',slug):
+            continue
+        levels=[v['reasoningEffort'] for v in entry['supportedReasoningEfforts']
+                if v['reasoningEffort'] in allowed]
+        if levels:
+            result[slug]=levels
+    return result
+
+
+def available():
     try:
-        models=json.loads((home/'models_cache.json').read_text(encoding='utf8'))['models']
-        for m in models:
-            slug=m['slug']
-            if m.get('visibility')!='list' or not re.fullmatch(r'[a-z0-9][a-z0-9._-]{0,99}',slug):
-                continue
-            levels=[entry['effort'] for entry in m['supported_reasoning_levels']]
-            if levels:
-                rows.append(slug+'\t'+','.join(levels))
+        result=choices(*account_models())
+        if result:
+            return result
     except (OSError,ValueError,TypeError,KeyError,AttributeError):
         pass
-    return '\n'.join(rows)
+    raise ValueError('Cannot check models. Check Codex CLI version and sign-in, then reopen the panel.')
+
+
+def catalog():
+    return '\n'.join(['OK']+[slug+'\t'+','.join(levels) for slug,levels in available().items()])
 
 
 def model_flags(job):
@@ -68,9 +126,8 @@ def model_flags(job):
     model,effort='gpt-6.3-astra','high'
     if settings.exists():
         model,effort=settings.read_text(encoding='utf8').splitlines()
-    if not re.fullmatch(r'[a-z0-9][a-z0-9._-]{0,99}',model) or effort not in (
-            'none','minimal','low','medium','high','xhigh','max','ultra','persistent'):
-        raise ValueError('Invalid model or reasoning setting.')
+    if effort not in available().get(model,()):
+        raise ValueError('Unavailable model or reasoning level for this account. Reopen the panel and choose again.')
     return ['--model',model,'-c','model_reasoning_effort='+json.dumps(effort)]
 
 
