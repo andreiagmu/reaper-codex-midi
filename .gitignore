@@ -1,0 +1,24 @@
+# Private runtime data
+project-state/
+jobs/
+Recordings/
+*.rpp
+*.RPP
+*.rpp-bak
+*.RPP-bak
+*.reapeaks
+*.wav
+*.mp3
+*.ogg
+*.flac
+*.mid
+*.midi
+*.bin
+.env*
+__pycache__/
+*.py[cod]
+.venv/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
