@@ -2,6 +2,7 @@
 local r=reaper
 local M={}
 local dir=debug.getinfo(1,'S').source:match('^@(.+[\\/])')
+local python=... or dofile(dir..'python_runtime.lua')
 local function check(ok,msg) if not ok then error(msg,0) end return ok end
 local function round(v) return math.floor(v+.5) end
 local function read(fn)
@@ -166,11 +167,12 @@ function M.request(x,instruction,context,reference)
   return table.concat(lines,'\n')
 end
 local function startJob(x,data,analysis)
+  local command=python.command()
   local token=r.genGuid():gsub('[^a-fA-F0-9]','')
   local folder=dir..'jobs\\'..token..'\\'
   r.RecursiveCreateDirectory(folder,0)
   write(folder..(analysis and 'audio.txt' or 'input.txt'),data)
-  local cmd='"C:\\Python\\Python312\\pythonw.exe" -I "'..dir..'worker.py" '..token
+  local cmd=command..'"'..dir..'worker.py" '..token
   r.ExecProcess(analysis and cmd..' analyze' or cmd,-1)
   return {x=x,folder=folder,started=r.time_precise(),analysis=analysis}
 end
@@ -374,5 +376,3 @@ function M.switch(x,toNew)
   followEditor(x,previous)
 end
 return M
-
-

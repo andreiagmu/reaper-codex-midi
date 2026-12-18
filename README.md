@@ -22,14 +22,15 @@ See the [user guide](GUIDE.md) for recording, selection rules, reference analysi
 
 ## Setup on Windows
 
-This is the source for version 2.3. The original setup used REAPER 7.86 on Windows x64 and Python 3.12. The scripts use Windows paths, Windows process flags and Windows audio capture. Other platforms are untested and would require changes.
+This is the source for version 2.4. The original setup used REAPER 7.86 on Windows x64 and Python 3.12. The scripts use Windows paths, Windows process flags and Windows audio capture. Other platforms are untested and would require changes.
 
 1. Install [REAPER](https://www.reaper.fm/) and [ReaImGui](https://github.com/cfillion/reaimgui) with the 0.10 Lua API. Install [SWS](https://www.sws-extension.org/) for reference playback and [js_ReaScriptAPI](https://github.com/juliansader/ReaExtensions) for multi-file selection and shortcut focus handling. Restart REAPER after installing extensions.
-2. Install [Python 3.12](https://www.python.org/downloads/windows/). Run `py -3.12 -m pip install numpy` in a terminal. Use the same Python installation for the scripts. They run in isolated mode, so user-site packages may be unavailable. Check with `py -3.12 -I -c "import numpy; print(numpy.__version__)"`.
+2. Install [Python 3.10 or newer](https://www.python.org/downloads/windows/). The overlay finds Python automatically. For audio features, install NumPy in that environment. For example, with Python 3.12 run `py -3.12 -m pip install numpy` in a terminal. The scripts run in isolated mode, so user-site packages may be unavailable. Check with `py -3.12 -I -c "import numpy; print(numpy.__version__)"`.
 3. For reference analysis, install [FFmpeg](https://ffmpeg.org/download.html) and make sure `ffmpeg.exe` is on your Windows PATH. For generation and optional analysis, install and sign in to the [Codex CLI](https://developers.openai.com/codex/cli/). The worker looks for the desktop app's bundled executable, then `codex.exe` on PATH. Restart REAPER after PATH changes.
 4. Download **Code → Download ZIP** or clone the repository. Extract all Lua and Python files together into a writable folder, such as a new folder under **Options → Show REAPER resource path → Scripts**.
-5. **Check the Python path in both [engine.lua](engine.lua) and [recorder.lua].** Search for `pythonw.exe`. The default Lua string uses `C:\\Python\\Python312\\pythonw.exe`. Replace it with the path to your own `pythonw.exe`, keeping the doubled backslashes. To find it, run `py -3.12 -c "import sys, pathlib; print(pathlib.Path(sys.executable).with_name('pythonw.exe'))"`.
-6. In REAPER, open **Actions → Show action list → New action → Load ReaScript**. Choose **Codex MIDI - Generate new take.lua** and run it. Repeat in the MIDI Editor section if you want it available there too. The other files are helpers.
+5. In REAPER, open **Actions → Show action list → New action → Load ReaScript**. Choose **Codex MIDI - Generate new take.lua** and run it. Repeat in the MIDI Editor section if you want it available there too. The other files are helpers.
+
+If Python is missing or you have multiple installations, see [Python detection](GUIDE.md#python-detection). No script edits are required.
 
 ## First variation
 

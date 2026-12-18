@@ -3,6 +3,7 @@ local r=reaper
 local base=debug.getinfo(1,'S').source:match('^@(.+[\\/])')
 local C={mode='mic',device=-1}
 local now=r.time_precise
+local python=... or dofile(base..'python_runtime.lua')
 local function read(path)
   local f=io.open(path,'rb')
   if f then local data=f:read('a') f:close() return data end
@@ -20,13 +21,14 @@ local function clean(dir)
   os.remove(dir:sub(1,-2))
 end
 local function launch(action,data)
+  local command=python.command()
   local token=r.genGuid():gsub('[^a-fA-F0-9]','')
   local dir=base..'jobs\\'..token..'\\'
   r.RecursiveCreateDirectory(dir,0)
   C.task={dir=dir,action=action,started=now(),token=token}
   write(dir..'command',action..'\n'..(data or ''))
   if action=='mic' then write(dir..'live') end
-  r.ExecProcess('"C:\\Python\\Python312\\pythonw.exe" -I "'..base..'recorder.py" '..token,-1)
+  r.ExecProcess(command..'"'..base..'recorder.py" '..token,-1)
 end
 function C.cancel()
   local task=C.task

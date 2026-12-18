@@ -1,10 +1,11 @@
 -- @description Codex MIDI - Generate new take
--- @version 2.3
+-- @version 2.4
 local r=reaper
 local base=debug.getinfo(1,'S').source:match('^@(.+[\\/])')
-local E=dofile(base..'engine.lua')
+local python=dofile(base..'python_runtime.lua')
+local E=assert(loadfile(base..'engine.lua'))(python)
 local player=dofile(base..'preview.lua')
-local recorder=dofile(base..'recorder.lua')
+local recorder=assert(loadfile(base..'recorder.lua'))(python)
 local Wave=dofile(base..'waveform.lua')
 local State=dofile(base..'project_state.lua')
 local References=dofile(base..'references.lua')
@@ -703,6 +704,3 @@ local function frame()
   if open then r.defer(frame) end
 end
 r.defer(frame)
-
-
-

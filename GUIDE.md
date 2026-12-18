@@ -2,6 +2,18 @@
 
 Open **Actions → Show action list** in the main window or MIDI editor. Search for **Codex MIDI** and run **Codex MIDI - Generate new take**. Use **Dock** to keep it in a REAPER docker. A keyboard shortcut is optional. Select this action and choose **Add** under shortcuts.
 
+## Python detection
+
+On first use the overlay checks Windows PATH, installations listed by the Windows Python launcher and common Python folders under LocalAppData, Program Files and the system drive. It prefers Python 3.10 or newer with NumPy visible in isolated mode. A Python installation without NumPy can still run MIDI generation without reference audio. Recording, analysis and reference chat need NumPy.
+
+Both workers share the selected interpreter until you close the overlay. If you installed Python or changed PATH while REAPER was open, restart REAPER. If needed, set the Windows user environment variable `CODEX_MIDI_PYTHON` to the full path of your preferred `python.exe` without surrounding quotes, then restart REAPER. You can point it to a virtual environment. This setting overrides automatic detection.
+
+To check a particular environment in PowerShell, replace the example path with your own.
+
+```powershell
+& 'C:\My Python\python.exe' -I -c "import numpy; print(numpy.__version__)"
+```
+
 ## First variation
 
 1. Select one MIDI item. For a melody, double-click it and highlight the notes in the piano roll.

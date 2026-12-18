@@ -54,7 +54,7 @@ def run(job, analysis=False):
         try:
             audio=runpy.run_path(str(ROOT/'reference.py'))
         except ImportError:
-            raise ValueError('Install NumPy in Python 3.12 for audio analysis.') from None
+            raise ValueError('Install NumPy in the selected Python environment for audio analysis. See GUIDE.md.') from None
         if prompt.startswith('question\n'):
             _,focus,start,duration,path,raw=prompt.split('\n',5)
             deep=runpy.run_path(str(ROOT/'codex_guide.py'))
@@ -153,4 +153,3 @@ if __name__=='__main__':
     else:
         (job/'reply.tmp').write_text(result,encoding='utf-8')
         (job/'reply.tmp').replace(job/'reply.txt')
-
