@@ -1,5 +1,5 @@
 -- @description Codex MIDI - Generate new take
--- @version 2.4
+-- @version 2.5
 local r=reaper
 local base=debug.getinfo(1,'S').source:match('^@(.+[\\/])')
 local python=dofile(base..'python_runtime.lua')
@@ -173,7 +173,7 @@ end
 
 local function snapshot(full)
   return State.encode(project.key,{mode=mode,prompt=prompt,context=context,
-    refs=refs,active=active,volume=player.volume,comparison=comparison},not full)
+    refs=refs,active=active,volume=player.volume,comparison=comparison,model=E.settings.model,effort=E.settings.effort},not full)
 end
 local function persist(force)
   if not project then return end
@@ -223,6 +223,7 @@ local function syncProject()
   project={p=p,key=id,master=master}
   serial=serial+1
   resetInput=true
+  E.settings.select(state.model,state.effort)
   mode,prompt,context=state.mode,state.prompt,state.context
   refs,reference=state.refs,nil
   player.setVolume(state.volume)
@@ -239,6 +240,7 @@ local function syncProject()
 end
 toggle(1)
 r.atexit(function()
+  if E.settings.job then pcall(E.cancel,E.settings.job) end
   pcall(persist,true)
   closeRefs()
   pcall(finishLoop)
@@ -249,6 +251,7 @@ end)
 
 local function update()
   syncProject()
+  E.settings.update(E)
   if recorder.open then
     local path=recorder.update()
     if path then
@@ -566,6 +569,7 @@ local function body()
     end
     if I.SmallButton(ctx,floating and 'Dock' or 'Float') then dock=floating and lastDock or 0 end
   end
+  local picking=E.settings.draw(I,ctx,width,job~=nil)
   I.BeginDisabled(ctx,job~=nil)
   for i,label in ipairs({'Auto','Notes','Time','Item'}) do
     if i>1 then I.SameLine(ctx) end
@@ -663,7 +667,7 @@ local function body()
   else tint(dim,'Sends your prompt and MIDI to Codex. Audio stays local. The original take is kept.') end
   -- Let REAPER resolve the user's shortcuts. Do not simulate transport keys.
   if not editing and not (recorder.open and overPrompt) then I.SetNextFrameWantCaptureKeyboard(ctx,false) end
-  return not editing and not overPrompt and I.IsMouseReleased(ctx,0)
+  return not picking and not editing and not overPrompt and I.IsMouseReleased(ctx,0)
     and I.IsWindowHovered(ctx) and I.IsWindowFocused(ctx)
 end
 local function focusArrange()

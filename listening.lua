@@ -166,6 +166,7 @@ function L.create(E,Wave,player)
           end
         end
       end
+      if E.settings.draw(I,ctx,width,agent.job~=nil) then G.hover=true end
       agent.draw(I,ctx,width,button,tint,heading,copy,append)
     elseif G.tab==1 then
       heading('MOOD   /   ONE INTERPRETATION')

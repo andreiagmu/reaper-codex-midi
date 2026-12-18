@@ -2,6 +2,7 @@
 local r=reaper
 local M={}
 local dir=debug.getinfo(1,'S').source:match('^@(.+[\\/])')
+M.settings=dofile(dir..'model_settings.lua')
 local python=... or dofile(dir..'python_runtime.lua')
 local function check(ok,msg) if not ok then error(msg,0) end return ok end
 local function round(v) return math.floor(v+.5) end
@@ -172,9 +173,15 @@ local function startJob(x,data,analysis)
   local folder=dir..'jobs\\'..token..'\\'
   r.RecursiveCreateDirectory(folder,0)
   write(folder..(analysis and 'audio.txt' or 'input.txt'),data)
+  if not analysis or data:match('^interpret\n') or data:match('^question\n') then
+    write(folder..'settings.txt',M.settings.model..'\n'..M.settings.effort)
+  end
   local cmd=command..'"'..dir..'worker.py" '..token
   r.ExecProcess(analysis and cmd..' analyze' or cmd,-1)
   return {x=x,folder=folder,started=r.time_precise(),analysis=analysis}
+end
+function M.catalog()
+  return startJob(nil,'catalog',true)
 end
 function M.launch(x,prompt,context,reference)
   return startJob(x,M.request(x,prompt,context,reference))

@@ -32,6 +32,7 @@ function S.encode(key,s,quick)
     local history=quick and (tostring(ref)..'/'..(ref.revision or 0)) or History.encode(ref)
     parts[#parts+1]=string.pack('<s4',history)
   end
+  parts[#parts+1]=string.pack('<s1s1',s.model or 'gpt-6.3-astra',s.effort or 'high')
   return table.concat(parts)
 end
 
@@ -62,6 +63,10 @@ function S.decode(key,data)
     end
     s.refs[n]=ref
     i=nextPos
+  end
+  if tag=='CMD4' and i<=#data then
+    s.model,s.effort,i=string.unpack('<s1s1',data,i)
+    assert(s.model:match('^[%w_.-]+$') and s.effort:match('^[a-z]+$'))
   end
   assert(i==#data+1)
   return s

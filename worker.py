@@ -45,12 +45,42 @@ def decode(payload):
         rows.append(' '.join(s.split()))
     return 'OK\n'+(desc or 'Variation')+'\n'+'\n'.join(rows)+'\n'
 
+def catalog():
+    """Read only public model names and their reasoning levels. No network."""
+    home=Path(os.environ.get('CODEX_HOME') or Path.home()/'.codex')
+    rows=['OK']
+    try:
+        models=json.loads((home/'models_cache.json').read_text(encoding='utf8'))['models']
+        for m in models:
+            slug=m['slug']
+            if m.get('visibility')!='list' or not re.fullmatch(r'[a-z0-9][a-z0-9._-]{0,99}',slug):
+                continue
+            levels=[entry['effort'] for entry in m['supported_reasoning_levels']]
+            if levels:
+                rows.append(slug+'\t'+','.join(levels))
+    except (OSError,ValueError,TypeError,KeyError,AttributeError):
+        pass
+    return '\n'.join(rows)
+
+
+def model_flags(job):
+    settings=job/'settings.txt'
+    model,effort='gpt-6.3-astra','high'
+    if settings.exists():
+        model,effort=settings.read_text(encoding='utf8').splitlines()
+    if not re.fullmatch(r'[a-z0-9][a-z0-9._-]{0,99}',model) or effort not in (
+            'none','minimal','low','medium','high','xhigh','max','ultra','persistent'):
+        raise ValueError('Invalid model or reasoning setting.')
+    return ['--model',model,'-c','model_reasoning_effort='+json.dumps(effort)]
+
+
 def run(job, analysis=False):
     src=job/('audio.txt' if analysis else 'input.txt')
     prompt=src.read_text(encoding='utf-8')
     if len(prompt)>50000: raise ValueError('Use a shorter selection.')
     src.unlink()
     if analysis:
+        if prompt=='catalog': return catalog()
         try:
             audio=runpy.run_path(str(ROOT/'reference.py'))
         except ImportError:
@@ -92,7 +122,7 @@ def ask(job,rules,prompt,output_schema,image=None):
     schema=job/'schema.json'
     output=job/'notes.json'
     schema.write_text(json.dumps(output_schema),encoding='utf-8')
-    args=[locate(),'exec','--ignore-user-config','--ephemeral','--skip-git-repo-check',
+    args=[locate(),'exec',*model_flags(job),'--ignore-user-config','--ephemeral','--skip-git-repo-check',
           '--sandbox','read-only','--color','never','--output-schema',str(schema),
           '--output-last-message',str(output),'-']
     with tempfile.TemporaryDirectory(prefix='reaper-phrase-') as scratch:
@@ -119,6 +149,8 @@ def ask(job,rules,prompt,output_schema,image=None):
         text=err.decode('utf-8','replace').lower()
         if 'not logged in' in text or 'unauthorized' in text or '401' in text:
             raise ValueError('Sign in to the Codex CLI with your ChatGPT account, then retry.')
+        if 'unsupported_value' in text or 'model_not_found' in text or 'not supported' in text:
+            raise ValueError('Model or reasoning unavailable. Choose another combination.')
         if 'usage limit' in text or 'rate limit' in text or 'quota' in text:
             raise ValueError('Codex usage limit reached. Try again later.')
         if 'network' in text or 'stream disconnected' in text or 'connection' in text:
@@ -144,7 +176,7 @@ if __name__=='__main__':
         result='ERROR\n'+str(e)
     except Exception as e:
         result='ERROR\nCould not start the Codex worker ('+type(e).__name__+'). Check Python and Codex.'
-    for name in ['input.txt','audio.txt','schema.json','notes.json','started']:
+    for name in ['settings.txt','input.txt','audio.txt','schema.json','notes.json','started']:
         (job/name).unlink(missing_ok=True)
     if (job/'cancel').exists():
         (job/'cancel').unlink(missing_ok=True)

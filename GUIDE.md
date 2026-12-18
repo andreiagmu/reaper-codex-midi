@@ -14,6 +14,12 @@ To check a particular environment in PowerShell, replace the example path with y
 & 'C:\My Python\python.exe' -I -c "import numpy; print(numpy.__version__)"
 ```
 
+## Model and reasoning
+
+The main panel and **Analyze reference → Codex** share the same **Model** and **Reasoning** selectors. Each project starts with **GPT-6.3 Astra** and **High** until you save another preference. Changing either setting affects future generation, analysis and chat requests. It does not rerun an analysis, alter a running request or change your Codex desktop preferences. Local analysis uses neither setting.
+
+The panel reads available choices from the local Codex model cache when opened. If the cache is absent, the panel offers the default model. Sign in to the Codex CLI and reopen the panel to refresh choices. Model availability depends on your account. If you switch to a model without the selected effort, the panel chooses High when available or the first supported level. Higher effort may take longer.
+
 ## First variation
 
 1. Select one MIDI item. For a melody, double-click it and highlight the notes in the piano roll.

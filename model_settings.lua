@@ -1,0 +1,76 @@
+-- Shared by the MIDI editor and the listening guide. Settings belong to the
+-- active project. Only the model catalog is shared across projects.
+local M={}
+local default='gpt-6.3-astra'
+local fallback={'low','medium','high','xhigh','max','ultra','persistent'}
+local names={low='Low',medium='Medium',high='High',xhigh='Extra high',max='Max',
+  ultra='Ultra',persistent='Persistent',minimal='Minimal',none='None'}
+local choices={[default]=fallback}
+local order={default}
+local function contains(list,option)
+  for _,v in ipairs(list) do if v==option then return true end end
+end
+function M.select(model,effort)
+  M.model=model or default
+  M.effort=effort or 'high'
+  local options=choices[M.model]
+  if options and not contains(options,M.effort) then
+    M.effort=contains(options,'high') and 'high' or options[1]
+  end
+end
+M.select()
+function M.update(engine)
+  if not M.started then
+    M.started=true
+    local ok,job=pcall(engine.catalog)
+    if ok then M.job=job end
+  end
+  if not M.job then return end
+  local ok,reply=pcall(engine.poll,M.job)
+  if ok and not reply then return end
+  M.job=nil
+  if not ok then return end
+  for model,levels in reply:gmatch('([%w_.-]+)\t([a-z,]+)') do
+    local options={}
+    for level in levels:gmatch('[a-z]+') do
+      if names[level] then options[#options+1]=level end
+    end
+    if #options>0 then
+      if not choices[model] then order[#order+1]=model end
+      choices[model]=options
+    end
+  end
+  M.select(M.model,M.effort)
+end
+
+local function label(model)
+  return (model:gsub('^gpt%-','GPT '):gsub('%-(%a)',function(c)return ' '..c:upper() end))
+end
+function M.draw(I,ctx,width,locked)
+  local left=math.floor((width-8)*.58)
+  I.BeginDisabled(ctx,locked)
+  I.Text(ctx,'Model')
+  I.SameLine(ctx,left+8)
+  I.Text(ctx,'Reasoning')
+  local popup=false
+  I.SetNextItemWidth(ctx,left)
+  if I.BeginCombo(ctx,'##model',label(M.model)) then
+    popup=true
+    for _,model in ipairs(order) do
+      if I.Selectable(ctx,label(model),model==M.model) then M.select(model,M.effort) end
+    end
+    I.EndCombo(ctx)
+  end
+  I.SameLine(ctx)
+  I.SetNextItemWidth(ctx,-1)
+  if I.BeginCombo(ctx,'##effort',names[M.effort] or M.effort) then
+    popup=true
+    for _,level in ipairs(choices[M.model] or fallback) do
+      if I.Selectable(ctx,names[level],level==M.effort) then M.effort=level end
+    end
+    I.EndCombo(ctx)
+  end
+  I.EndDisabled(ctx)
+  return popup
+end
+return M
