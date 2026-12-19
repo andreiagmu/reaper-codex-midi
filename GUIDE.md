@@ -22,7 +22,7 @@ On opening, the panel asks the Codex CLI for the active plan and visible models.
 
 The picker combines model support with [published plan limits](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt). Free, Go and Plus stop at Max. Pro and managed accounts can show Ultra when listed. Workspace permissions and usage limits may further restrict access. Unrecognized plans use levels up to High. Persistent is omitted because requests time out after 220 seconds.
 
-If a saved choice disappears, the panel prefers GPT-6.3 Astra and High where available, otherwise the first listed model or level. The worker checks again before sending each request and rejects unavailable combinations. This local check cannot grant access or guarantee that Codex will accept a request.
+The panel keeps supported project preferences. If a model disappears, it prefers GPT-6.3 Astra or the first available model. For new projects and unavailable reasoning settings, it tries High, Medium, Low, Minimal and None in that order. If only higher levels exist, it picks the lowest of those. The worker checks again before sending each request and rejects unavailable combinations. This local check cannot grant access or guarantee that Codex will accept a request.
 
 ## First variation
 

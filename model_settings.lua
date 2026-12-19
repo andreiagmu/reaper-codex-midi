@@ -5,6 +5,8 @@ local default='gpt-6.3-astra'
 local choices,order
 local names={low='Low',medium='Medium',high='High',xhigh='Extra high',max='Max',
   ultra='Ultra',minimal='Minimal',none='None'}
+-- Catalog ordering varies. Prefer the closest lower level before any higher one.
+local preference={'high','medium','low','minimal','none','xhigh','max','ultra'}
 local function contains(list,option)
   for _,v in ipairs(list) do if v==option then return true end end
 end
@@ -15,7 +17,9 @@ function M.select(model,effort)
   if not choices[M.model] then M.model=choices[default] and default or order[1] end
   local options=choices[M.model]
   if options and not contains(options,M.effort) then
-    M.effort=contains(options,'high') and 'high' or options[1]
+    for _,level in ipairs(preference) do
+      if contains(options,level) then M.effort=level break end
+    end
   end
 end
 M.select()
