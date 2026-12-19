@@ -1,0 +1,14 @@
+#!/bin/sh
+# Run the committed tests against the main revision Git is about to send.
+set -eu
+python=.venv/Scripts/python.exe
+if [ ! -x "$python" ]; then python=.venv/bin/python; fi
+while read -r local_ref commit remote_ref old; do
+  [ "$remote_ref" = refs/heads/main ] || continue
+  [ "$local_ref" != "(delete)" ] || continue
+  if [ ! -x "$python" ]; then
+    echo "Missing test environment. See Automated tests in README.md." >&2
+    exit 1
+  fi
+  "$python" -I -B tests/check_commit.py "$commit" </dev/null
+done

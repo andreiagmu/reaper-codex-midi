@@ -47,3 +47,17 @@ Generation sends the instruction, selected MIDI events, timing and any enabled m
 The overlay writes **project-state/**, **Recordings/** and **jobs/** beside the scripts. These can contain unencrypted prompts, paths, recordings, transcripts and temporary request data. Keep them private and back them up before replacing the folder. They are excluded by [.gitignore](.gitignore). Check staged files before publishing a fork.
 
 This is an independent project. REAPER, extensions, Python packages, FFmpeg and Codex are separate dependencies and are not bundled.
+
+## Automated tests
+
+The development tests use Python and Lupa (Lua 5.4). They run offline without starting REAPER. From the repository root in Windows PowerShell, run the following commands once to set up the test environment and then run the last command whenever you change the overlay.
+
+~~~powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install lupa==2.9
+.\.venv\Scripts\python.exe -I -B -m unittest discover -v
+~~~
+
+The ID audit runs the overlay's drawing code with simulated ReaImGui controls at two widths. It checks for duplicate IDs within each scope and includes a regression test for the Harmony tab and checkbox. Extend [the fixtures](tests/widget_ids.lua) for new controls and screen states. Test mouse behavior separately in REAPER.
+
+To check each proposed update to main automatically in a standard checkout, copy [the pre-push hook](tests/pre-push) to .git/hooks/pre-push. If a hook is already configured, integrate the check into it instead of replacing it. The hook tests a temporary copy of the outgoing commit and stops the push on failure. These tools are optional for people who only use the overlay.
