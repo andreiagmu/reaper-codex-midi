@@ -1,5 +1,5 @@
 -- @description Codex MIDI - Generate new take
--- @version 2.6.2
+-- @version 2.6.3
 local r=reaper
 local base=debug.getinfo(1,'S').source:match('^@(.+[\\/])')
 local python=dofile(base..'python_runtime.lua')

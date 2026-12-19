@@ -215,8 +215,8 @@ function L.create(E,Wave,player)
     else
       heading('WHAT WOULD YOU LIKE TO BORROW?')
       tint(dim,'Choose the ideas you like. You can edit them in your prompt.')
-      for _,item in ipairs(d.ideas) do
-        local changed,on=I.Checkbox(ctx,item.name,item.on)
+      for i,item in ipairs(d.ideas) do
+        local changed,on=I.Checkbox(ctx,item.name..'###promptIdea'..i,item.on)
         if changed then item.on=on G.message=nil end
         tint(item.on and 0xEFF6FFFF or dim,item.text)
       end
