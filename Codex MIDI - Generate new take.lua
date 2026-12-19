@@ -1,5 +1,5 @@
 -- @description Codex MIDI - Generate new take
--- @version 2.6.3
+-- @version 2.6.4
 local r=reaper
 local base=debug.getinfo(1,'S').source:match('^@(.+[\\/])')
 local python=dofile(base..'python_runtime.lua')
@@ -537,12 +537,14 @@ local function body()
   if guide.ref then
     if saveWarning then tint(0xFFBD86FF,saveWarning) end
     guide.editing,guide.hover=false,false
+    I.PushID(ctx,'guideRef'..active)
     guide.draw(I,ctx,width,button,tint,audio.change,active,function(idea)
       local nextText=prompt:find('%S') and (prompt..'\n'..idea) or idea
       if #nextText>2400 then return 'Too long for the prompt. Choose fewer ideas or copy them.' end
       prompt,resetInput=nextText,true
       report('Added to your prompt. Edit the wording before generating.',false)
     end)
+    I.PopID(ctx)
     if not guide.editing then I.SetNextFrameWantCaptureKeyboard(ctx,false) end
     return not guide.editing and not guide.hover and I.IsMouseReleased(ctx,0) and I.IsWindowHovered(ctx) and I.IsWindowFocused(ctx)
   end
@@ -613,7 +615,7 @@ local function body()
   I.EndDisabled(ctx)
   if job then
     I.ProgressBar(ctx,-I.GetTime(ctx),-1,6,'')
-    if I.Button(ctx,('Cancel generation  /  %ds'):format(math.floor(now()-job.started)),-1,33) then
+    if I.Button(ctx,('Cancel generation  /  %ds###cancelGeneration'):format(math.floor(now()-job.started)),-1,33) then
       guard(function() E.cancel(job) job=nil report('Cancelled. No take added.',false) end)
     end
   else

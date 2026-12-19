@@ -53,7 +53,7 @@ function M.update(engine)
   for model,levels in reply:gmatch('([%w_.-]+)\t([a-z,]+)') do
     local options={}
     for level in levels:gmatch('[a-z]+') do
-      if names[level] then options[#options+1]=level end
+      if names[level] and not contains(options,level) then options[#options+1]=level end
     end
     if #options>0 then
       if not choices[model] then order[#order+1]=model end
@@ -84,7 +84,7 @@ function M.draw(I,ctx,width,locked)
   if I.BeginCombo(ctx,'##model',label(M.model)) then
     popup=true
     for _,model in ipairs(order) do
-      if I.Selectable(ctx,label(model),model==M.model) then M.select(model,M.effort) end
+      if I.Selectable(ctx,label(model)..'###model_'..model,model==M.model) then M.select(model,M.effort) end
     end
     I.EndCombo(ctx)
   end
@@ -93,7 +93,7 @@ function M.draw(I,ctx,width,locked)
   if I.BeginCombo(ctx,'##effort',names[M.effort] or M.effort) then
     popup=true
     for _,level in ipairs(choices[M.model]) do
-      if I.Selectable(ctx,names[level],level==M.effort) then M.effort=level end
+      if I.Selectable(ctx,names[level]..'###effort_'..level,level==M.effort) then M.effort=level end
     end
     I.EndCombo(ctx)
   end

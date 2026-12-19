@@ -152,7 +152,7 @@ function C.create(E,G,player)
     if d and not A.job then
       for i,label in ipairs({'Reading','Listen','Use it','Chat'}) do
         if i>1 then I.SameLine(ctx,0,4) end
-        if button(label,(width-12)/4,A.page==i) then
+        if button(label..'###reportTab'..i,(width-12)/4,A.page==i) then
           A.page=i G.message=nil chat.reset()
         end
       end

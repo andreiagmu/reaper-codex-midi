@@ -142,7 +142,7 @@ function L.create(E,Wave,player)
     local label=agent.job and 'Codex...' or 'Codex'
     for i,tab in ipairs({'Sound',width<280 and 'Chords' or 'Harmony','Prompt',label}) do
       if i>1 then I.SameLine(ctx,0,4) end
-      if button(tab,(width-12)/4,G.tab==i) then G.tab=i G.message=nil end
+      if button(tab..'###guideTab'..i,(width-12)/4,G.tab==i) then G.tab=i G.message=nil end
     end
     if G.tab==4 then
       if not agent.job then
@@ -154,7 +154,7 @@ function L.create(E,Wave,player)
               local current=t.start==ref.start and t.duration==ref.duration
               local label=('%.2f – %.2f s   %s%s'):format(t.start,t.start+t.duration,
                 t.reports and 'Report  ' or '',#t.turns>0 and (#t.turns..' replies') or (t.draft~='' and 'Draft' or ''))
-              if I.Selectable(ctx,label,current) and not current then
+              if I.Selectable(ctx,label..'###excerpt'..History.key(t.start,t.duration),current) and not current then
                 if ref.wave then ref.wave.zoomA,ref.wave.zoomB=nil,nil end
                 change(ref,t.start,t.duration)
                 I.EndCombo(ctx)
