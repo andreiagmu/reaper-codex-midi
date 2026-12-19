@@ -22,7 +22,7 @@ See the [user guide](GUIDE.md) for recording, selection rules, reference analysi
 
 ## Setup on Windows
 
-This is the source for version 2.6.1. The original setup used REAPER 7.86 on Windows x64 and Python 3.12. The scripts use Windows paths, Windows process flags and Windows audio capture. Other platforms are untested and would require changes.
+This is the source for version 2.6.2. The original setup used REAPER 7.86 on Windows x64 and Python 3.12. The scripts use Windows paths, Windows process flags and Windows audio capture. Other platforms are untested and would require changes.
 
 1. Install [REAPER](https://www.reaper.fm/) and [ReaImGui](https://github.com/cfillion/reaimgui) with the 0.10 Lua API. Install [SWS](https://www.sws-extension.org/) for reference playback and [js_ReaScriptAPI](https://github.com/juliansader/ReaExtensions) for multi-file selection and shortcut focus handling. Restart REAPER after installing extensions.
 2. Install [Python 3.10 or newer](https://www.python.org/downloads/windows/). The overlay finds Python automatically. For audio features, install NumPy in that environment. For example, with Python 3.12 run `py -3.12 -m pip install numpy` in a terminal. The scripts run in isolated mode, so user-site packages may be unavailable. Check with `py -3.12 -I -c "import numpy; print(numpy.__version__)"`.
@@ -34,7 +34,7 @@ If Python is missing or you have multiple installations, see [Python detection](
 
 ## Model and reasoning
 
-Choose **Model** and **Reasoning** on the main panel or in the listening guide’s **Codex** tab. The panel checks the signed-in Codex plan and model list on opening and before each Codex request. The preferred defaults are **GPT-6.3 Astra** and **High**. If High is unavailable, the panel prefers the strongest available level below High. The [project settings](GUIDE.md#model-and-reasoning) apply to MIDI generation, Codex analysis and chat.
+Choose **Model** and **Reasoning** on the main panel or in the listening guide’s **Codex** tab. The panel checks the signed-in Codex plan and model list on opening and before each Codex request. The preferred defaults are **GPT-6.3 Astra** and **High**. If GPT-6.3 Astra is missing, the panel prefers the newest available Astra, then Sol, Terra or Luna. If High is unavailable, the panel prefers the strongest available level below High. The [project settings](GUIDE.md#model-and-reasoning) apply to MIDI generation, Codex analysis and chat.
 
 ## First variation
 

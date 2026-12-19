@@ -22,7 +22,7 @@ On opening, the panel asks the Codex CLI for the active plan and visible models.
 
 The picker combines model support with [published plan limits](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt). Free, Go and Plus stop at Max. Pro and managed accounts can show Ultra when listed. Workspace permissions and usage limits may further restrict access. Unrecognized plans use levels up to High. Persistent is omitted because requests time out after 220 seconds.
 
-The panel keeps supported project preferences. If a model disappears, it prefers GPT-6.3 Astra or the first available model. For new projects and unavailable reasoning settings, it tries High, Medium, Low, Minimal and None in that order. If only higher levels exist, it picks the lowest of those. The worker checks again before sending each request and rejects unavailable combinations. This local check cannot grant access or guarantee that Codex will accept a request.
+The panel keeps supported project preferences. For new projects or a missing saved model, the panel prefers GPT-6.3 Astra. Otherwise it looks for Astra, Sol, Terra, then Luna, choosing the newest numeric version in the first available family. This is a preference for complex musical tasks, not a benchmark. If no family matches, it uses the first model Codex lists. For new projects and unavailable reasoning settings, it tries High, Medium, Low, Minimal and None in that order. If only higher levels exist, it picks the lowest of those. The worker checks again before sending each request and rejects unavailable combinations. This local check cannot grant access or guarantee that Codex will accept a request.
 
 ## First variation
 

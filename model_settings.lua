@@ -2,7 +2,22 @@
 -- active project. Only the model catalog is shared across projects.
 local M={}
 local default='gpt-6.3-astra'
-local choices,order
+local choices,order,preferred
+-- Prefer capability over speed, then the newest version in the same family.
+local families={astra=4,sol=3,terra=2,luna=1}
+local function bestModel()
+  if choices[default] then return default end
+  local best,rank,major,minor=order[1],0,0,0
+  for _,model in ipairs(order) do
+    local a,b,family=model:match('^gpt%-(%d+)%.?(%d*)%-(%a+)$')
+    local score=families[family]
+    a,b=tonumber(a),tonumber(b) or 0
+    if score and (score>rank or (score==rank and (a>major or (a==major and b>minor)))) then
+      best,rank,major,minor=model,score,a,b
+    end
+  end
+  return best
+end
 local names={low='Low',medium='Medium',high='High',xhigh='Extra high',max='Max',
   ultra='Ultra',minimal='Minimal',none='None'}
 -- Catalog ordering varies. Prefer the closest lower level before any higher one.
@@ -14,7 +29,7 @@ function M.select(model,effort)
   M.model=model or default
   M.effort=effort or 'high'
   if not choices then return end
-  if not choices[M.model] then M.model=choices[default] and default or order[1] end
+  if not choices[M.model] then M.model=preferred end
   local options=choices[M.model]
   if options and not contains(options,M.effort) then
     for _,level in ipairs(preference) do
@@ -46,6 +61,7 @@ function M.update(engine)
     end
   end
   if #order==0 then choices=nil return end
+  preferred=bestModel()
   M.select(M.model,M.effort)
 end
 

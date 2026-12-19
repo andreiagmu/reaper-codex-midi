@@ -67,7 +67,7 @@ def account_models():
         timer=threading.Timer(12,proc.kill)
         timer.start()
         try:
-            call(1,'initialize',{'clientInfo':{'name':'reaper_codex_midi','version':'2.6.1'}})
+            call(1,'initialize',{'clientInfo':{'name':'reaper_codex_midi','version':'2.6.2'}})
             send({'method':'initialized'})
             account=call(2,'account/read',{'refreshToken':False})['account'] or {}
             models=[]
