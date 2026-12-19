@@ -1,5 +1,5 @@
 -- @description Codex MIDI - Generate new take
--- @version 2.6.4
+-- @version 2.7.0
 local r=reaper
 local base=debug.getinfo(1,'S').source:match('^@(.+[\\/])')
 local python=dofile(base..'python_runtime.lua')
@@ -12,6 +12,7 @@ local References=dofile(base..'references.lua')
 local guide=dofile(base..'listening.lua').create(E,Wave,player)
 local audio=References.create(E,Wave,player)
 local title='Codex MIDI'
+local version='v2.7.0'
 if not r.ImGui_GetBuiltinPath then r.MB('ReaImGui 0.10 is required.',title,0) return end
 package.path=r.ImGui_GetBuiltinPath()..'/?.lua;'..package.path
 local I=require 'imgui' '0.10'
@@ -534,7 +535,12 @@ end
 local function body()
   -- A hidden or newly created docker can briefly report zero available width.
   local width=math.max(240,(I.GetContentRegionAvail(ctx)))
+  I.AlignTextToFramePadding(ctx)
+  I.TextColored(ctx,mint,title)
+  I.SameLine(ctx,0,6)
+  I.TextColored(ctx,dim,version)
   if guide.ref then
+    I.Separator(ctx)
     if saveWarning then tint(0xFFBD86FF,saveWarning) end
     guide.editing,guide.hover=false,false
     I.PushID(ctx,'guideRef'..active)
@@ -548,9 +554,9 @@ local function body()
     if not guide.editing then I.SetNextFrameWantCaptureKeyboard(ctx,false) end
     return not guide.editing and not guide.hover and I.IsMouseReleased(ctx,0) and I.IsWindowHovered(ctx) and I.IsWindowFocused(ctx)
   end
-  I.AlignTextToFramePadding(ctx)
-  I.TextColored(ctx,mint,'MIDI VARIATIONS')
-  if project and width>282 and not saveWarning then
+  -- Leave room for the dock button when the panel is narrow or fonts are large.
+  local headerWidth=I.CalcTextSize(ctx,title)+6+I.CalcTextSize(ctx,version)
+  if project and not saveWarning and headerWidth+I.CalcTextSize(ctx,'Local autosave')+80<width then
     I.SameLine(ctx)
     I.TextColored(ctx,dim,project.due and 'Saving...' or 'Local autosave')
     if I.IsItemHovered(ctx) then

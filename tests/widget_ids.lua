@@ -1,6 +1,11 @@
 -- Draw the overlay offline. Each test view represents one ImGui frame.
 -- Compare logical IDs, including the last ### reset, scoped by window and PushID.
 local I,stack,ids,view,width,frames,widgets={}, {}, {}, '', 425, 0, 0
+local script='./Codex MIDI - Generate new take.lua'
+local source=assert(io.open(script,'r'))
+local version=assert(source:read('a'):match('@version%s+([%d.]+)'))
+source:close()
+local header={}
 local function push(_,key)
   stack[#stack+1]=type(key)..':'..tostring(key)
 end
@@ -51,7 +56,10 @@ reaper={ImGui_GetBuiltinPath=empty,GetExtState=empty,SetExtState=noop,
   get_action_context=noop,atexit=noop,time_precise=zero,GetActiveTake=noop,
   defer=function(f) frame=f end}
 package.loaded.imgui=function() return I end
-dofile('./Codex MIDI - Generate new take.lua')
+I.TextColored=function(_,_,text)
+  if #header<2 then header[#header+1]=text end
+end
+dofile(script)
 local function state(fn,name,value)
   for i=1,100 do
     local key,old=debug.getupvalue(fn,i)
@@ -70,7 +78,9 @@ local recorder=state(body,'recorder')
 local function draw(name)
   view,ids,frames=name..' width '..width,{},frames+1
   local before=widgets
+  header={}
   body()
+  assert(header[1]=='Codex MIDI' and header[2]=='v'..version,view..': missing or outdated header')
   assert(#stack==0,view..': unbalanced scope')
   assert(widgets>before,view..': no widgets')
 end
